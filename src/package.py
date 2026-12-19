@@ -33,7 +33,12 @@ for name in ('effects.py','k4_ram_audio.py','k4_listen.py','offline.py','target_
     if name.endswith('.py'):
         ast.parse(data, feature_version=(3,8))
     items[name] = data
-items['README.md'] = (root/'README.md').read_text(encoding='utf-8').encode()
+# The USB folder does not include the developer notes or screenshot gallery.
+readme = (root/'README.md').read_text(encoding='utf-8')
+public = 'https://github.com/worldwidedx/Elecraft-Retro-Game-Pack'
+readme = readme.replace('](screenshots/', f']({public}/raw/v1.0.0/screenshots/')
+readme = readme.replace('](BUILDING.md)', f']({public}/blob/v1.0.0/BUILDING.md)')
+items['README.md'] = readme.replace('](src/USB.txt)', '](USB.txt)').encode()
 items['SHA256SUMS'] = ''.join(f'{digest(data)}  {name}\n' for name,data in items.items()).encode()
 tmp = out.with_suffix('.tmp')
 with zipfile.ZipFile(tmp, 'w') as z:

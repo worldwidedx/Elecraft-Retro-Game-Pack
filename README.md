@@ -1,14 +1,14 @@
 # Elecraft Retro Game Pack
 
-**First release · Six arcade games for the Elecraft K4 on R40**
+**Version 1.0.0 · Six arcade games for the Elecraft K4 on R40**
 
 Turn the main VFO to steer through traffic, dodge rocks or line up a shot. The pack includes **K4 INVADERS!**, **K4 GALACTIC!**, **K4 TEMPEST!**, **K4 ASTEROIDS!**, **K4 NIGHT DRIVER** and **K4 MOON PATROL**. Each game has its own graphics, music and sound effects.
 
-After installation, open **Fn → K4 GAMES** at the far right of the app row. Tap a game or use the VFO or arrow keys to highlight one and press Space to start.
+After installation, review the [operating precautions](#before-playing) and open **Fn → K4 GAMES** at the far right of the app row. Tap a game or use the VFO or arrow keys to highlight one and press Space to start.
 
 This independent community project is unaffiliated with Elecraft.
 
-[**Download the USB installer**](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.1.0/K4-Games-Install.zip) · [SHA-256 checksum](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.1.0/K4-Games-Install.zip.sha256) · [Installation](#installation) · [Controls](#controls) · [Removal](#remove-the-pack)
+[**Download the USB installer**](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.0.0/K4-Games-Install.zip) · [SHA-256 checksum](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.0.0/K4-Games-Install.zip.sha256) · [Installation](#installation) · [Controls](#controls) · [Removal](#remove-the-pack)
 
 ![The K4 GAMES chooser with six games and a music switch](screenshots/ready.png)
 

@@ -1,6 +1,6 @@
-K4 GAMES    R40    USB install, update and removal
+K4 GAMES 1.0.0    R40    USB installation and removal
 
-Use a writable SystemRescue USB like the K4-FT8 installer. Creating a new
+Use a writable SystemRescue amd64 USB drive. Creating a new
 bootable drive erases that drive. Back up its contents first. Extract this
 ZIP at the drive root. Keep the whole K4-Games folder together.
 
@@ -30,6 +30,5 @@ This independent add-on writes game files and a registration under /opt.
 On a clean installation it also installs the shared Fn row under /opt and
 a KSRV startup configuration under /etc/systemd/system. No firmware flash.
 Removal keeps a shared row used by other apps and removes an unused row.
-Updates support K4 GAMES 1.0.0 and the previous R40 K4 INVADERS! build.
-The supported older shared Fn host is upgraded for slot 7 support. Unknown files block
-replacement. Leave DVR slot 8 free. Keep this USB for removal.
+The installer checks the shared Fn host for compatibility and reserves
+slot 7 for K4 GAMES. Leave DVR slot 8 free. Keep this USB for recovery.

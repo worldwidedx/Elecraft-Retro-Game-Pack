@@ -1,0 +1,34 @@
+K4 GAMES    R40    USB install, update and removal
+
+Use a writable SystemRescue USB like the K4-FT8 installer. Creating a new
+bootable drive erases that drive. Back up its contents first. Extract this
+ZIP at the drive root. Keep the whole K4-Games folder together.
+
+Shut down the K4 normally. Connect a keyboard, display and the drive.
+Choose the USB in the one-time boot menu. Boot SystemRescue with its
+default options. At the console run
+
+bash /run/archiso/bootmnt/K4-Games/Install-K4-Games
+
+Select the internal K4 Linux root partition from the list. If uncertain,
+enter q to cancel. The installer checks R40 and the Fn row before asking
+you to type the displayed confirmation. It rechecks before writing.
+When finished, type reboot and boot from the internal disk.
+Read README.md before playing. The game requires TX TEST on, receive
+mode and an idle DVR. Press Fn and tap K4 GAMES at the far right.
+
+To remove all six games, tap UNINSTALL on the chooser, then confirm.
+This restarts the radio service. Stay in receive and check TX TEST afterward.
+For recovery, boot SystemRescue again and run
+
+bash /run/archiso/bootmnt/K4-Games/Install-K4-Games --uninstall
+
+No K4 login, SSH or K4 password is needed. SystemRescue automatically
+provides the root console required to install. The plugin runs with the
+display process privileges. Use only a trusted package.
+This independent add-on writes game files and a registration under /opt.
+On a clean installation it also installs the shared Fn row under /opt and
+a KSRV startup configuration under /etc/systemd/system. No firmware flash.
+Removal keeps a shared row used by other apps and removes an unused row.
+Updates support the previous R40 K4 INVADERS! build. Unknown files block
+replacement. Leave DVR slot 8 free. Keep this USB for removal.

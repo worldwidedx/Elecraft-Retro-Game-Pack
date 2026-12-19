@@ -1,18 +1,16 @@
 # Elecraft Retro Game Pack
 
-**Six arcade games for the Elecraft K4 running the supported R40 build.** Open **Fn → K4 GAMES** to play using the radio controls, a keyboard or the touchscreen. This independent community project is unaffiliated with Elecraft. It contains original game code, graphics and synthesized music.
+**First release · Six arcade games for the Elecraft K4 on R40**
+
+Turn the main VFO to steer through traffic, dodge rocks or line up a shot. The pack includes **K4 INVADERS!**, **K4 GALACTIC!**, **K4 TEMPEST!**, **K4 ASTEROIDS!**, **K4 NIGHT DRIVER** and **K4 MOON PATROL**. Each game has its own graphics, music and sound effects.
+
+After installation, open **Fn → K4 GAMES** at the far right of the app row. Tap a game or use the VFO or arrow keys to highlight one and press Space to start.
+
+This independent community project is unaffiliated with Elecraft.
 
 [**Download the USB installer**](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.1.0/K4-Games-Install.zip) · [SHA-256 checksum](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.1.0/K4-Games-Install.zip.sha256) · [Installation](#installation) · [Controls](#controls) · [Removal](#remove-the-pack)
 
 ![The K4 GAMES chooser with six games and a music switch](screenshots/ready.png)
-
-## Changes in 1.1.0
-
-K4 GAMES requests slot 7 directly from the shared Fn host. With FT8 and PAT in the first two positions, the next automatically placed app can use slot 3. The installer upgrades the supported older Fn host and its checksum together, preserving the other apps and their registrations.
-
-If the chooser says **PLAY UNAVAILABLE**, check the displayed reason. When TX TEST is off, leave XMIT and PTT untouched. Exit with Esc or the touchscreen and follow [Before playing](#before-playing) before reopening the pack. For a temporary fault, tap **RETRY** or press **R** after correcting it. Retry checks the radio again without changing TX TEST.
-
-![Chooser showing why play is unavailable](screenshots/blocked.png)
 
 ## Access and compatibility
 
@@ -20,7 +18,7 @@ If the chooser says **PLAY UNAVAILABLE**, check the displayed reason. When TX TE
 
 [SystemRescue](https://www.system-rescue.org/manual/Booting_SystemRescue/) automatically starts an administrator console. The installer requires those privileges. On the tested K4 the game runs inside the privileged KUI display process. Only install a package you trust. A plugin failure can interrupt radio controls. Keep the USB for recovery.
 
-The installer checks the R40 KUI and KSRV files against supported hashes before installation. It adds files under `/opt` and, if needed, a shared Fn row with a KSRV startup configuration under `/etc/systemd/system`. It reuses a compatible existing row and upgrades supported K4 INVADERS! versions in place. The internal Invaders folder and plugin names are retained for compatibility. No Elecraft program is bundled, patched or flashed.
+The installer checks the R40 KUI and KSRV files against supported hashes before installation. It adds files under `/opt` and, if needed, a shared Fn row with a KSRV startup configuration under `/etc/systemd/system`. K4 GAMES uses slot 7 on the shared app row, leaving the other six positions available for apps such as FT8 and PAT. The installer can update a compatible shared row while preserving other app registrations. No Elecraft program is bundled, patched or flashed.
 
 ## Before playing
 
@@ -42,6 +40,12 @@ Use the keyboard first. Only use XMIT for game controls with an isolated station
 5. Select the K4 internal Linux root partition. Enter **q** if uncertain. After the read-only checks, type the exact confirmation shown. If the check fails, stop and review the message.
 6. After successful completion, enter `reboot` and boot the internal disk. Follow [Before playing](#before-playing), then open **Fn → K4 GAMES**.
 
+## If play is unavailable
+
+If the chooser says **PLAY UNAVAILABLE**, check the displayed reason. When TX TEST is off, leave XMIT and PTT untouched. Exit with Esc or the touchscreen and follow [Before playing](#before-playing) before reopening the pack. For a temporary fault, tap **RETRY** or press **R** after correcting it. Retry checks the radio again without changing TX TEST.
+
+![Chooser showing why play is unavailable](screenshots/blocked.png)
+
 ## Controls
 
 Tap **Fn → K4 GAMES** at the far right of the app row. Touch a game to start, or select with the main VFO or arrow keys and press XMIT or Space. **GAMES** or Esc returns to the chooser and ends that run. **EXIT** or Esc from the chooser closes the pack. Best scores last until you close the pack.
@@ -59,7 +63,7 @@ Tap XMIT for one shot. Holding XMIT latches repeated fire or braking until anoth
 
 ## Music
 
-Tap MUSIC ON or MUSIC OFF in the chooser, or press M there. The setting lasts for this session and leaves sound effects enabled. Invaders keeps its accelerating march. Galactic has a separate Challenge Stage theme and two result fanfares. Tempest uses a syncopated pulse, Asteroids has a thrust-sensitive heartbeat, Night Driver uses a rolling bass pattern and Moon Patrol has a bouncing lead melody. Music is synthesized in RAM.
+Tap MUSIC ON or MUSIC OFF in the chooser, or press M there. The setting lasts for this session and leaves sound effects enabled. The march in Invaders speeds up as the formation advances. Galactic has a separate Challenge Stage theme and two result fanfares. Tempest uses a syncopated pulse, Asteroids has a thrust-sensitive heartbeat, Night Driver uses a rolling bass pattern and Moon Patrol has a bouncing lead melody. Music is synthesized in RAM.
 
 ## Remove the pack
 
@@ -81,6 +85,6 @@ bash /run/archiso/bootmnt/K4-Games/Install-K4-Games --uninstall
 
 ## Verification
 
-The game plugin loaded on an R40 K4 via a maintenance installation. The screenshots and control tests use an offscreen R40 interface. The USB installer has passed simulated installation, update, rollback and removal tests. A full physical SystemRescue boot and install has not been verified. Other firmware and hardware combinations remain untested.
+The game plugin loaded on an R40 K4 via a maintenance installation. The screenshots and control tests use an offscreen R40 interface. The USB installer has passed simulated installation, rollback and removal tests. A full physical SystemRescue boot and install has not been verified. Other firmware and hardware combinations remain untested.
 
 [Build and test notes](BUILDING.md) · [USB quick reference](src/USB.txt)

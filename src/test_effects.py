@@ -15,6 +15,11 @@ class Effects(TestCase):
             with self.assertRaises(RuntimeError):
                 fx.check(s)
             s.sendall.assert_called_with(b'DA;TQ;TS;')
+        for reply,reason in [(b'DA0;TQ0;TS0;','TX TEST is off'), (b'DA0;TQ1;TS1;','transmitting'), (b'DA0;TQ0;TS9;','Cannot verify')]:
+            s.recv.side_effect=[reply]
+            with self.assertRaisesRegex(RuntimeError,reason):
+                fx.check(s)
+            s.sendall.assert_called_with(b'DA;TQ;TS;')
         s.recv.side_effect=[b'DA0;TQ0;',b'TS1;']
         self.assertFalse(fx.check(s))
         s.recv.side_effect=[b'DAPS000;TQ0;TS1;']

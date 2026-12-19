@@ -41,6 +41,16 @@ void Invaders::fixture(QPushButton *b){
         };
         CHECK(game->grab().save(qEnvironmentVariable("ART")+"/ready.png"));
         auto hit=[&](QRect r){tap(game->gameTransform().map(r.center()));};
+        for(auto rect:{game->retryKey(),game->musicKey(),game->uninstallKey(),game->choice(0),game->choice(1),game->jumpKey(),game->firePad()})
+            CHECK(safe.contains(game->gameTransform().mapRect(rect)));
+        for(int i=0;i<6;++i)CHECK(safe.contains(game->gameTransform().mapRect(game->tile(i))));
+        game->stop("TX TEST is off");
+        hit(game->tile(1));key(Qt::Key_Space,true);
+        CHECK(game->panel(124,127)&&game->failed&&!game->ready&&game->menu);
+        CHECK(game->grab().save(qEnvironmentVariable("ART")+"/blocked.png"));
+        hit(game->retryKey());CHECK(!game->failed&&!game->ready&&game->menu);
+        game->stop("DVR busy");key(Qt::Key_R,true);CHECK(!game->failed&&!game->ready);
+        game->ready=true;
         hit(game->musicKey());CHECK(!game->music);
         key(Qt::Key_M,true);CHECK(game->music);
         hit(game->uninstallKey());CHECK(game->confirming);

@@ -30,9 +30,9 @@ bool trusted(const QString &path, bool directory)
 }
 #endif
 
-QVector<K4FnApp *> registeredApps(QObject *owner)
+QVector<FnEntry> registeredApps(QObject *owner)
 {
-    QVector<K4FnApp *> result;
+    QVector<FnEntry> result;
 #ifdef Q_OS_LINUX
 #ifdef K4_FN_OFFSCREEN_FIXTURE
     if (QGuiApplication::platformName() != QStringLiteral("offscreen")) return result;
@@ -73,7 +73,7 @@ QVector<K4FnApp *> registeredApps(QObject *owner)
             appInfo.value("K4FnApp").toInt() == 1 && appInfo.value("Keys").toArray().contains(key)) {
             auto *plugin = qobject_cast<QGenericPlugin *>(loader->instance());
             if (auto *action = qobject_cast<K4FnApp *>(plugin)) {
-                result.append(action);
+                result.append(FnEntry{action, appInfo.value("K4FnSlot").toInt()});
                 seen.insert(key);
                 continue;
             }
@@ -95,6 +95,18 @@ public:
     QObject *create(const QString &key, const QString &) override
     {
         if (key.compare(QStringLiteral("k4fnrow"), Qt::CaseInsensitive) != 0) return nullptr;
+#ifdef K4_FN_OFFSCREEN_FIXTURE
+        // FT8, PAT, Games and a fourth legacy app. Also exercise a conflict,
+        // an app declining this display and an invalid position.
+        QVector<FnEntry> sample;
+        for (int pos : {0,0,7,0,7,4,9,0}) sample.append(FnEntry{nullptr,pos});
+        QVector<int> assigned;
+        placeApps(sample,[&](K4FnApp *, int slot){
+            assigned.append(slot+1);
+            return assigned.size()!=2;
+        });
+        if (assigned!=QVector<int>({7,4,1,2,3,4,5,6})) qFatal("Fn allocation regression");
+#endif
         return new FnObserver(registeredApps(this));
     }
 };

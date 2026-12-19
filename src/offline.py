@@ -9,6 +9,10 @@ REG = ROW/"apps.d/30-invaders.app"
 DROP = Path("etc/systemd/system/ksrv.service.d/90-k4-fn-row.conf")
 LIB = APP/"plugins/generic/libk4invaders.so"
 HOST = ROW/"plugins/generic/libk4fnrow.so"
+LEGACY_HOST = "107ddea5234c761dc39cef9f3c1d3424254525685f1a16af7f37fd8f88d6db7a"
+MARKER = ROW/".k4-fn-api-v1"
+PACK_100 = "fabb66d056f2dfeba64d0d0cfdcc534e70bd33ad4b2465a3742e83fd9f50a51b"
+AUDIO_100 = "e2f320dfd8c3a61940d7e6cab41d9542b3014f1a4024e5181309b3b923b95a87"
 PREVIOUS = "1091e8ecf66c637d869806ad9799ca93ba38765b2c7e50a1d563d8d4a0d0549b"
 OLD_AUDIO = "76bc0dd161c41f52152a0d4d576b899fdaafcf07c939c249890cc025b6580279"
 TITLED = "d1bde3d16129732711ad9cc578f9da3666f91393712399f8c51db1603f2f35f3"
@@ -40,8 +44,8 @@ def plan(base, remove, live=None):
         require(remove,"Live operation must be removal")
         trusted(base/HOST)
     host = (base/HOST if live is not None else HERE/HOST.name).read_bytes()
-    require(sha(host) == "107ddea5234c761dc39cef9f3c1d3424254525685f1a16af7f37fd8f88d6db7a", "Wrong Fn host")
-    row = {HOST:host, ROW/".k4-fn-api-v1":("api=1\nsha256="+sha(host)+"\n").encode(), DROP:CONFIG}
+    require(sha(host) == "fddd6361903d1c4e150076c54a97665e86397881cbb8530c43be33dec54aa5e5", "Wrong Fn host")
+    row = {HOST:host, MARKER:("api=1\nsha256="+sha(host)+"\n").encode(), DROP:CONFIG}
     game = {p:None if live is not None else (HERE/p.name).read_bytes() for p in GAME}
     for p in [*row,*game,*map(Path,FIRMWARE),Path("etc/fstab"),Path("var/local/dvr/m8")]:
         for d in reversed(p.parents):
@@ -55,12 +59,18 @@ def plan(base, remove, live=None):
         fields=line.split()
         if len(fields)>1 and not fields[0].startswith("#"):
             require(fields[1].split("/")[:2] not in (["","opt"],["","etc"],["","usr"]), "Unsupported split filesystem")
+    host_changes={}
     existing=(base/ROW).exists()
     if existing:
         trusted(base/REG.parent,True)
-        for p,data in row.items():
+        for p in row:
             trusted(base/p)
-            require((base/p).read_bytes()==data,"Incompatible shared Fn row")
+        installed_hash=sha((base/HOST).read_bytes())
+        require((base/MARKER).read_bytes()==("api=1\nsha256="+installed_hash+"\n").encode()
+                and (base/DROP).read_bytes()==CONFIG,"Incompatible shared Fn configuration")
+        if installed_hash!=sha(host):
+            require(live is None and installed_hash==LEGACY_HOST,"Incompatible shared Fn host")
+            host_changes={HOST:host,MARKER:row[MARKER]}
     else:
         require(not os.path.lexists(base/DROP),"Unexpected Fn configuration")
         for conf in (base/DROP.parent).glob("*.conf"):
@@ -75,7 +85,7 @@ def plan(base, remove, live=None):
             if live is not None:
                 require(sha(current)==live[p.name],"Changed file "+str(p))
             else:
-                require(current==data or (p==APP/"effects.py" and sha(current)==OLD_AUDIO) or (p==LIB and sha(current) in (PREVIOUS,TITLED,"3dadf9a23591e013af2f98c1e6813f99ff7115523ae553ed2fac49018a0b6e04","fef79f6ec96465f5cc3adf24c99733ef5f1a793326d1c042ade2b2a5ab021d7e")),"Unrecognized file "+str(p))
+                require(current==data or (p==APP/"effects.py" and sha(current) in (OLD_AUDIO,AUDIO_100)) or (p==LIB and sha(current) in (PREVIOUS,TITLED,PACK_100,"3dadf9a23591e013af2f98c1e6813f99ff7115523ae553ed2fac49018a0b6e04","fef79f6ec96465f5cc3adf24c99733ef5f1a793326d1c042ade2b2a5ab021d7e")),"Unrecognized file "+str(p))
     else:
         require(not os.path.lexists(base/REG),"Registration already exists")
     if remove:
@@ -87,9 +97,10 @@ def plan(base, remove, live=None):
         return "UNINSTALL",changes
     require(not os.path.lexists(base/"var/local/dvr/m8"),"DVR slot 8 occupied")
     if installed:
-        return "UPDATE",{p:game[p] for p in (APP/"effects.py",LIB) if (base/p).read_bytes()!=game[p]}
-    require(len(list((base/REG.parent).glob("*.app")))<6,"Keep slot 7 available for Invaders")
-    return "INSTALL",game if existing else {**row,**game}
+        changes={p:game[p] for p in (APP/"effects.py",LIB) if (base/p).read_bytes()!=game[p]}
+        return "UPDATE",{**host_changes,**changes}
+    require(len(list((base/REG.parent).glob("*.app")))<7,"Fn row is full")
+    return "INSTALL",{**(host_changes if existing else row),**game}
 
 def write(path,data):
     with tempfile.TemporaryDirectory(dir=path.parent) as folder:

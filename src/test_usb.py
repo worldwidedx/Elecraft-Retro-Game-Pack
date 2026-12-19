@@ -81,6 +81,21 @@ with tempfile.TemporaryDirectory() as tmp:
     assert (base/m.LIB).read_bytes()==lib and not m.plan(base,False)[1]
     other=base/m.REG.parent/"10-ft8.app"
     other.write_bytes(b"other app")
+    # Upgrade a shared API 1 row and the previous game as one transaction.
+    oldhost=b"legacy shared host"
+    oldmarker=("api=1\nsha256="+m.sha(oldhost)+"\n").encode()
+    before={m.HOST:oldhost,m.MARKER:oldmarker,m.LIB:b"previous",audio:b"previous audio"}
+    for path,data in before.items():(base/path).write_bytes(data)
+    blocked()
+    with patch.object(m,"LEGACY_HOST",m.sha(oldhost)), patch.object(m,"PACK_100",m.sha(b"previous")), patch.object(m,"AUDIO_100",m.sha(b"previous audio")):
+        assert list(m.plan(base,False)[1])==[m.HOST,m.MARKER,audio,m.LIB]
+        with patch.object(m,"write",fail):
+            try:run("UPDATE")
+            except OSError:pass
+            else:raise AssertionError("Expected failed update")
+        assert all((base/path).read_bytes()==data for path,data in before.items())
+        run("UPDATE")
+    assert not m.plan(base,False)[1] and other.read_bytes()==b"other app"
     calls.clear()
     remove(lambda:True,service)
     assert calls==[("--no-block","restart","ksrv.service")]

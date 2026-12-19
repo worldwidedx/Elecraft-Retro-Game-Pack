@@ -30,5 +30,6 @@ This independent add-on writes game files and a registration under /opt.
 On a clean installation it also installs the shared Fn row under /opt and
 a KSRV startup configuration under /etc/systemd/system. No firmware flash.
 Removal keeps a shared row used by other apps and removes an unused row.
-Updates support the previous R40 K4 INVADERS! build. Unknown files block
+Updates support K4 GAMES 1.0.0 and the previous R40 K4 INVADERS! build.
+The supported older shared Fn host is upgraded for slot 7 support. Unknown files block
 replacement. Leave DVR slot 8 free. Keep this USB for removal.

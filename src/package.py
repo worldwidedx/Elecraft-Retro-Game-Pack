@@ -9,7 +9,7 @@ root = src.parent
 out = root / "K4-Games-Install.zip"
 folder = "K4-Games/"
 host_name = "libk4fnrow.so"
-host_hash = "107ddea5234c761dc39cef9f3c1d3424254525685f1a16af7f37fd8f88d6db7a"
+host_hash = "fddd6361903d1c4e150076c54a97665e86397881cbb8530c43be33dec54aa5e5"
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()

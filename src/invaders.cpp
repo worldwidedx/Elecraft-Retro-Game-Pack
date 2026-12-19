@@ -22,33 +22,9 @@
 
 class InvadersKey final : public QPushButton {
     QPointer<QWidget> factory;
-    QPointer<QWidget> rightKey;
-    // The shared host reapplies sequential geometry whenever Fn opens.
-    void alignRight(){
-        if(rightKey && geometry()!=rightKey->geometry())
-            setGeometry(rightKey->geometry());
-    }
-    bool eventFilter(QObject *source,QEvent *e) override{
-        if(source==rightKey && (e->type()==QEvent::Move || e->type()==QEvent::Resize))
-            alignRight();
-        return QPushButton::eventFilter(source,e);
-    }
-    void scheduleAlignment(){
-        QTimer::singleShot(0,this,[this]{alignRight();});
-    }
-    void moveEvent(QMoveEvent *e) override{
-        QPushButton::moveEvent(e);
-        if(rightKey && geometry()!=rightKey->geometry())scheduleAlignment();
-    }
-    void showEvent(QShowEvent *e) override{
-        QPushButton::showEvent(e);
-        alignRight();
-    }
 public:
-    InvadersKey(QWidget *row,QWidget *key,QWidget *fn)
+    InvadersKey(QWidget *row,QWidget *key)
         : QPushButton(QStringLiteral("K4 GAMES"),row),factory(key){
-        rightKey=fn->findChild<QWidget *>("b_FN_7");
-        if(rightKey)rightKey->installEventFilter(this);
         setObjectName("k4InvadersAction");
         setFocusPolicy(Qt::NoFocus);
         setFont(key->font());
@@ -149,6 +125,15 @@ public:
     static QRect uninstallKey(){return QRect(848,548,176,52);}
     static QRect choice(int i){return QRect(267+i*264,351,226,64);}
     bool canRemove()const{return menu&&!leaving&&!removing&&(failed||ready);}
+    static QRect retryKey(){return QRect(401,348,222,62);}
+    void retry(){
+        if(!menu||!failed||leaving||confirming||removing||audio.state()!=QProcess::NotRunning)return;
+        failed=false;ready=false;note="Checking RX, TX TEST and sound";
+        reply.restart();heart.restart();update();
+#ifndef INVADERS_TEST
+        audio.start("/usr/bin/python3",QStringList{"-B","-u","/opt/k4-invaders/effects.py"});
+#endif
+    }
     void removalFailed(){
         removing=false;failed=true;ready=false;note="Removal stopped. Check radio and DVR";
         update();
@@ -300,7 +285,10 @@ public:
             return true;
         }
         if(k->key()==Qt::Key_Escape&&down){back();return true;}
-        if(!ready)return true;
+        if(!ready){
+            if(down&&k->key()==Qt::Key_R)retry();
+            return true;
+        }
         if(menu){
             if(!down)return true;
             switch(k->key()){
@@ -348,6 +336,7 @@ public:
         if(canRemove()&&uninstallKey().contains(pt)){confirming=true;return;}
         if(control(1).contains(pt)){back();return;}
         if(menu){
+            if(failed&&retryKey().contains(pt)){retry();return;}
             if(musicKey().contains(pt)){toggleMusic();return;}
             for(int i=0;i<6;i++)if(tile(i).contains(pt))launch(i);
             return;
@@ -392,9 +381,14 @@ public:
     }
 #endif
     QObject *create(const QString &,const QString &) override{return nullptr;}
-    QWidget *createButton(QWidget *fn,QWidget *row,QWidget *key,int) override{
+    QWidget *createButton(QWidget *,QWidget *row,QWidget *key,int slot) override{
         if(QCoreApplication::arguments().contains("PAN")||!r40())return nullptr;
-        auto *b=new InvadersKey(row,key,fn);
+#ifdef INVADERS_TEST
+        if(slot!=6||key->objectName()!="b_FN_7")qFatal("Host did not directly assign slot 7");
+#else
+        Q_UNUSED(slot);
+#endif
+        auto *b=new InvadersKey(row,key);
         connect(b,&QPushButton::clicked,this,[this,b]{
             if(!game){
                 game=new Arcade(b->window());

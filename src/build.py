@@ -37,6 +37,9 @@ def build(src,name,flags):
                 f'-L{rt}/usr/lib',f'-L{rt}/lib',*['-l:lib'+x for x in libs],
                 gcc/'crtendS.o','-Wl,-z,defs','-o',name],check=True,
                 env=dict(os.environ,LD_LIBRARY_PATH=str(cross/'lib/aarch64-linux-gnu')))
+build(here/'fnrow.cpp',out/'libk4fnrow.so',[])
+if '--host-only' in sys.argv:
+    sys.exit(0)
 build(here/'invaders.cpp',out/'libk4invaders.so',[])
 if '--test' in sys.argv:
     build(here/'mock_midi.cpp',here/'mock.so',[])

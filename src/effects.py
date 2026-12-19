@@ -115,8 +115,12 @@ def check(s, play=False):
             raise RuntimeError('CAT unavailable')
         data += part
     da, tx, test, extra = data.split(b';')
-    if tx != b'TQ0' or test != b'TS1' or extra:
-        raise RuntimeError('Require RX and TX TEST')
+    if extra or tx not in (b'TQ0', b'TQ1') or test not in (b'TS0', b'TS1'):
+        raise RuntimeError('Cannot verify radio status')
+    if tx != b'TQ0':
+        raise RuntimeError('Radio is transmitting')
+    if test != b'TS1':
+        raise RuntimeError('TX TEST is off')
     if da == b'DA0':
         return False
     if not da.startswith(b'DAPS'):

@@ -23,12 +23,36 @@ void setPanelBackground(QWidget *widget)
     widget->setAutoFillBackground(true);
 }
 
+// Optional K4FnSlot metadata is one-based. Existing API 1 apps default
+// to the next free position. First registration wins a duplicate request.
+struct FnEntry { K4FnApp *app; int position; };
+template<typename Place>
+void placeApps(const QVector<FnEntry> &apps, Place place)
+{
+    std::array<bool, 7> occupied{};
+    QVector<K4FnApp *> automatic;
+    for (const auto &entry : apps) {
+        if (entry.position < 1 || entry.position > 7 || occupied[entry.position-1]) {
+            automatic.append(entry.app);
+            continue;
+        }
+        const int slot = entry.position-1;
+        occupied[slot] = place(entry.app,slot);
+    }
+    int slot = 0;
+    for (auto *app : automatic) {
+        while (slot < 7 && occupied[slot]) ++slot;
+        if (slot == 7) break;
+        occupied[slot] = place(app,slot);
+    }
+}
+
 // A row is usable without any installed app. The same geometry and panadapter
 // handling apply when an app adds buttons to it.
 class FnRow final : public QObject
 {
 public:
-    FnRow(QWidget *fn, QWidget *band, QWidget *toolbar, const QVector<K4FnApp *> &apps, const QString &name)
+    FnRow(QWidget *fn, QWidget *band, QWidget *toolbar, const QVector<FnEntry> &apps, const QString &name)
         : QObject(fn), fn(fn), row(new QWidget(fn->parentWidget())),
           band(band), toolbar(toolbar)
     {
@@ -37,17 +61,14 @@ public:
         setPanelBackground(row);
         row->hide();
         fn->installEventFilter(this);
-        int slot = 0;
-        for (auto *app : apps) {
-            if (slot == 7) break;
+        placeApps(apps,[&](K4FnApp *app,int slot){
             auto *key = fn->layout()->itemAt(slot)->widget();
-            if (auto *action = app->createButton(fn, row, key, slot)) {
-                if (action->parentWidget() != row) continue;
-                actions[slot].key = key;
-                actions[slot].button = action;
-                ++slot;
-            }
-        }
+            auto *action = app->createButton(fn, row, key, slot);
+            if (!action || action->parentWidget() != row) return false;
+            actions[slot].key = key;
+            actions[slot].button = action;
+            return true;
+        });
         const char *panNames[] = {"ogl_RX_PAN_A", "ogl_RX_PAN_B", "frame_RX_PAN_DUAL"};
         for (size_t i = 0; i < pans.size(); ++i) {
             auto *pan = fn->parentWidget()->findChild<QWidget *>(
@@ -177,7 +198,7 @@ private:
     bool placementPending = false;
 };
 
-void attach(QWidget *fn, const QVector<K4FnApp *> &apps, const QString &rowName)
+void attach(QWidget *fn, const QVector<FnEntry> &apps, const QString &rowName)
 {
     if (!fn || !fn->parentWidget() || fn->findChild<QObject *>(
             QStringLiteral("k4FnExtension"), Qt::FindDirectChildrenOnly)) return;
@@ -198,7 +219,7 @@ void attach(QWidget *fn, const QVector<K4FnApp *> &apps, const QString &rowName)
 class FnObserver final : public QObject
 {
 public:
-    explicit FnObserver(const QVector<K4FnApp *> &apps, const QString &rowName = QStringLiteral("k4FnRow"))
+    explicit FnObserver(const QVector<FnEntry> &apps, const QString &rowName = QStringLiteral("k4FnRow"))
         : apps(apps), rowName(rowName)
     {
         QTimer::singleShot(0, this, [this] {
@@ -218,7 +239,7 @@ protected:
     }
 
 private:
-    QVector<K4FnApp *> apps;
+    QVector<FnEntry> apps;
     QString rowName;
 };
 } // namespace

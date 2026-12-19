@@ -2,9 +2,17 @@
 
 **Six arcade games for the Elecraft K4 running the supported R40 build.** Open **Fn → K4 GAMES** to play using the radio controls, a keyboard or the touchscreen. This independent community project is unaffiliated with Elecraft. It contains original game code, graphics and synthesized music.
 
-[**Download the USB installer**](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.0.0/K4-Games-Install.zip) · [SHA-256 checksum](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.0.0/K4-Games-Install.zip.sha256) · [Installation](#installation) · [Controls](#controls) · [Removal](#remove-the-pack)
+[**Download the USB installer**](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.1.0/K4-Games-Install.zip) · [SHA-256 checksum](https://github.com/worldwidedx/Elecraft-Retro-Game-Pack/releases/download/v1.1.0/K4-Games-Install.zip.sha256) · [Installation](#installation) · [Controls](#controls) · [Removal](#remove-the-pack)
 
 ![The K4 GAMES chooser with six games and a music switch](screenshots/ready.png)
+
+## Changes in 1.1.0
+
+K4 GAMES requests slot 7 directly from the shared Fn host. With FT8 and PAT in the first two positions, the next automatically placed app can use slot 3. The installer upgrades the supported older Fn host and its checksum together, preserving the other apps and their registrations.
+
+If the chooser says **PLAY UNAVAILABLE**, check the displayed reason. When TX TEST is off, leave XMIT and PTT untouched. Exit with Esc or the touchscreen and follow [Before playing](#before-playing) before reopening the pack. For a temporary fault, tap **RETRY** or press **R** after correcting it. Retry checks the radio again without changing TX TEST.
+
+![Chooser showing why play is unavailable](screenshots/blocked.png)
 
 ## Access and compatibility
 
